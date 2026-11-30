@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- Lint toolchain: eslint 10 and neostandard 0.14.1 (dev only, no code change).
+
 ### Added
 - **Documents on the root** (2026-11-27, plan 144): §4a and §5g say a document is written on `["documents"]` alone,
   never on a class stream below it (data-model 4.35.0 `documents-clinical`, `documents-admin`) or a share: filing and
