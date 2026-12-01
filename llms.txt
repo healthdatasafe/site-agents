@@ -19,7 +19,7 @@ If the person wants to build an app or a script rather than have you work on the
 - [Connect & permissions](https://agents.datasafe.dev/connect/): the browser sign-in, access levels, production guardrails, what the model provider sees.
 - [Recording data right](https://agents.datasafe.dev/data/): look data up in the HDS data model before writing it, structured events instead of notes, the bulk import contract.
 - [Building apps (hds-lib)](https://agents.datasafe.dev/build/): when the goal is a web page, an app or a Node program.
-- [Partner services (easy-connect)](https://agents.datasafe.dev/partner-services/): let an app connect a person's partner service (Mira, Tempdrop) and show its sync status.
+- [Partner services (easy-connect, easy-import)](https://agents.datasafe.dev/partner-services/): let an app connect a person's partner service (Mira, Tempdrop) and show its sync status, or send the person to import a file exported from another cycle-tracking app (Cyclefem, FEMM, Read Your Body).
 - [Feedback & issues](https://agents.datasafe.dev/feedback/): the single tracker for everything agent-related, including data that HDS has no item for yet ([data model gap template](https://github.com/healthdatasafe/site-agents/issues/new?template=data-model-gap.md)).
 
 ## Optional
