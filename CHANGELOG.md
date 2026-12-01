@@ -6,6 +6,9 @@
 - Lint toolchain: eslint 10 and neostandard 0.14.1 (dev only, no code change).
 
 ### Added
+- **Easy-import** (2026-12-01): Partner services documents how an app sends its user to a `bridge-cycles-files`
+  importer (`cyclefem`, `femm`, `ryb`, or the list) with `returnUrl`, `state` and an optional `username` hint, the
+  answer (`result`, `reason`) and the app-side rules. `llms-full.txt` §4e and `llms.txt` to match.
 - **Documents on the root** (2026-11-27, plan 144): §4a and §5g say a document is written on `["documents"]` alone,
   never on a class stream below it (data-model 4.35.0 `documents-clinical`, `documents-admin`) or a share: filing and
   sharing are the person's, in their HDS app (DOCUMENTS.md § Filing). A re-run of the import kit never moves a
