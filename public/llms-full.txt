@@ -8,8 +8,10 @@ AI agent helping a user with HDS, read this once at session start.
 Canonical URL: https://agents.datasafe.dev/llms-full.txt
 (moved 2026-06-11 from docs.datasafe.dev/developers/llms-full.txt — update
 your pointers; the old URL serves a redirect note)
-Last updated: 2026-11-27 (§4a, §5g: a document is written on `documents`
-only; filing it in a class is the person's, in their HDS app; MCP v0.29.0).
+Last updated: 2026-12-01 (§4e: easy-import, send a person to a file
+importer and get the outcome back).
+2026-11-27: §4a, §5g: a document is written on `documents`
+only; filing it in a class is the person's, in their HDS app; MCP v0.29.0.
 2026-11-22: §4a: "no known allergies" as the `allergy-none-known` item.
 2026-11-21: §4a: the `manifestation` dataset for allergy reactions,
 data-model 4.23.0.
@@ -1011,6 +1013,34 @@ then `events.get { streams: ['sync-status-mira'], types: ['sync-status/connector
 (operator codes, never partner text). Unix seconds. No event, or `unknown-referenced-resource` = not connected.
 UI: Connect when not connected / `disconnected`; Reconnect on `needs-reauth`; Disconnect when connected.
 Spec: data-model documentation/SYNC-STATUS.md. Page: https://agents.datasafe.dev/partner-services/
+
+### 4e. Easy-import: send a user to a file importer (Cyclefem, FEMM, Read Your Body) and get the outcome back
+
+For a file the user exported from a fertility / cycle-tracking app. The app links to one importer; the user imports
+the file into their own HDS account and comes back with the outcome. No token is handed between apps.
+
+    https://bridge-cycles-files.hds.ngo/<importer>?returnUrl=<https URL>&state=<id>[&username=<hint>]
+    (demo: https://demo-bridge-cycles-files.datasafe.dev/<importer>?...)
+
+- `<importer>`: `cyclefem`, `femm`, `ryb`; nothing (`/?returnUrl=...`) = the user picks from the list.
+- `returnUrl`: absolute https (http only for `localhost` / `127.0.0.1`), no credentials, <= 2000 chars. `state`:
+  `[A-Za-z0-9._-]`, 1-512 chars, echoed back. `username` (optional): HDS username or email pre-filled on the sign-in
+  page; a hint only, never echoed, malformed = ignored. `apiEndpoint` is ignored: the user signs in on the page.
+- The page names the caller's host (never app-supplied text); the user signs in, picks the file, previews, imports.
+  Nothing returns without a click (Done / Cancel).
+- Answer on `returnUrl`: `state`, `action=import`, `importer` (absent on a cancel from the list or an unknown
+  importer), `result` = `imported` | `cancelled` | `error`, `reason` when not imported: `invalid-request`,
+  `importer-unknown`, `user-cancelled`, `hds-error`. Unknown id = generic error. Nothing else (no token, account,
+  counts). `imported` includes a re-import that added nothing; `error`/`hds-error` = an import failed, some data may
+  have been written.
+- Unknown importer or malformed `state`: error page with a "Return to <host>" link (`result=error`). A `returnUrl`
+  not allowed: error page with no link.
+- App side: check `state` against your own session (the answer is unauthenticated, forgeable); treat `result` as a
+  cue to re-read through your own access, which must cover the streams the importer writes; same-tab top-level
+  navigation (a closed tab sends no answer); it refuses to run in a frame; native apps use https universal/app
+  links as `returnUrl`.
+
+Page: https://agents.datasafe.dev/partner-services/#import-a-file-from-another-app-easy-import
 
 ## 5. Worked examples
 

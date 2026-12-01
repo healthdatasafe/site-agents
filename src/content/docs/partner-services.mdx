@@ -1,11 +1,14 @@
 ---
-title: Partner services (easy-connect)
-description: Let your app connect, reconnect or disconnect a user's partner service (Mira, Tempdrop) through one HDS page, and show its sync status from the user's own account.
+title: Partner services (easy-connect, easy-import)
+description: Let your app connect, reconnect or disconnect a user's partner service (Mira, Tempdrop) through one HDS page, show its sync status from the user's own account, or send the user to import a file exported from another app.
 ---
 
 Some data reaches HDS through **connectors**: bridges that import a partner service's data (Mira hormones
 and cycles, Tempdrop basal body temperature) into the user's account. Your app can offer "Connect your Mira
 account" without running the connector itself, and show whether it is working.
+
+Data the user exported as a file from another app goes through an **importer** instead: see
+[Import a file from another app](#import-a-file-from-another-app-easy-import).
 
 Two rules:
 
@@ -125,3 +128,76 @@ they reconnect once through `/connect`.
 
 Full specification: data-model
 [`SYNC-STATUS.md`](https://github.com/healthdatasafe/data-model/blob/main/documentation/SYNC-STATUS.md).
+
+## Import a file from another app (easy-import)
+
+Use it when the user has a file exported from a fertility or cycle-tracking app and your app wants that history in
+the user's HDS account. HDS hosts importers for Cyclefem, FEMM and Read Your Body. Your app links to one; the user
+imports the file into their own account and comes back to your app with the outcome. No HDS app in between, no
+token handed over.
+
+Send the user's browser to:
+
+```
+https://bridge-cycles-files.hds.ngo/<importer>?returnUrl=<your https URL>&state=<id>[&username=<hint>]
+```
+
+Demo: `https://demo-bridge-cycles-files.datasafe.dev/<importer>?…`
+
+| parameter | |
+|---|---|
+| `<importer>` | `cyclefem`, `femm` or `ryb` (Read Your Body) for one importer; nothing (`/?returnUrl=…`) to let the user pick from the list. |
+| `returnUrl` | Where the answer goes: an absolute **https** URL (http only for `localhost` and `127.0.0.1`), without credentials, ≤ 2000 characters. No registration. |
+| `state` | Your id, `[A-Za-z0-9._-]`, 1 to 512 characters, echoed back unchanged. |
+| `username` | Optional: the user's HDS username or email, pre-filled on the sign-in page so they need not look it up. A hint only: it grants nothing, is never echoed back, and a malformed one is ignored. |
+
+The page names **your host** (the host only: no name or text from your app), then the user signs in to their own
+HDS account (an existing session is reused), chooses the file, checks the preview and imports it. The user always
+signs in on that page: an `apiEndpoint` parameter is ignored. Nothing goes back to your app without a click:
+**Done** after the import, or **Cancel**.
+
+### The answer
+
+The browser comes back to `returnUrl` with these query parameters (any of the same name you put in `returnUrl` are
+replaced):
+
+| parameter | values |
+|---|---|
+| `state` | your id |
+| `action` | `import` |
+| `importer` | the importer used; absent when the user cancels on the list, or the importer is unknown |
+| `result` | `imported`, `cancelled` or `error` |
+| `reason` | when not imported: `invalid-request`, `importer-unknown`, `user-cancelled` or `hds-error` |
+
+- `imported`: the last import ended without an error, including a re-import that added nothing (importing the same
+  file again is a no-op).
+- `cancelled`: the user left before any successful import.
+- `error` with `hds-error`: an import failed and the user left without a successful retry; some data may have been
+  written.
+
+Treat an id you do not know as a generic error. **Nothing else comes back**: no token, no account, no counts.
+
+A request the importer cannot run, an unknown importer (`importer-unknown`) or a malformed `state`
+(`invalid-request`), shows an error page with a "Return to &lt;your host&gt;" link carrying `result=error` and the
+reason. A `returnUrl` that is not allowed gets an error page with no link.
+
+### In your app
+
+- **Check `state`** against your own session. The answer is not authenticated: anyone can forge it.
+- **Treat `result` as a cue to re-read the data**, through your own access. That access must cover the streams the
+  importer writes, or your app will not see what was imported.
+- **Navigate in the same tab, top level**: no popup, no new tab. A closed tab sends no answer.
+- **No frame**: the importer refuses to run inside one and shows only an "Open in a full tab" link.
+- **Native apps** use an https universal link (iOS) or app link (Android) as `returnUrl`.
+
+Example, on demo:
+
+```
+https://demo-bridge-cycles-files.datasafe.dev/cyclefem?returnUrl=https%3A%2F%2Fapp.example.org%2Fimport-done&state=k3J9x-20261201&username=jane
+```
+
+and the answer after a successful import:
+
+```
+https://app.example.org/import-done?state=k3J9x-20261201&action=import&importer=cyclefem&result=imported
+```
