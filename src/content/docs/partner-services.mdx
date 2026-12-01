@@ -139,7 +139,7 @@ token handed over.
 Send the user's browser to:
 
 ```
-https://bridge-cycles-files.hds.ngo/<importer>?returnUrl=<your https URL>&state=<id>[&username=<hint>]
+https://bridge-cycles-files.hds.ngo/<importer>?returnUrl=<your https URL>&state=<id>[&username=<hint>][&appName=<name>]
 ```
 
 Demo: `https://demo-bridge-cycles-files.datasafe.dev/<importer>?…`
@@ -150,9 +150,11 @@ Demo: `https://demo-bridge-cycles-files.datasafe.dev/<importer>?…`
 | `returnUrl` | Where the answer goes: an absolute **https** URL (http only for `localhost` and `127.0.0.1`), without credentials, ≤ 2000 characters. No registration. |
 | `state` | Your id, `[A-Za-z0-9._-]`, 1 to 512 characters, echoed back unchanged. |
 | `username` | Optional: the user's HDS username or email, pre-filled on the sign-in page so they need not look it up. A hint only: it grants nothing, is never echoed back, and a malformed one is ignored. |
+| `appName` | Optional: your app's name, 1 to 64 characters with at least one letter or digit, no control or invisible characters. The page then reads "&lt;appName&gt; asks you to import your &lt;importer&gt; file into your Health Data Safe account." with a fixed note "Name provided by the app, not verified. You return to &lt;your host&gt;.", and its buttons read "Cancel and return to &lt;appName&gt;" and "Done — return to &lt;appName&gt;". Without it, or when malformed (dropped silently), the page shows your host instead. |
 
-The page names **your host** (the host only: no name or text from your app), then the user signs in to their own
-HDS account (an existing session is reused), chooses the file, checks the preview and imports it. The user always
+The page names **your app** when you pass `appName`, flagged as not verified and always next to your host, or
+**your host** alone otherwise. The user then signs in to their own HDS account (an existing session is reused),
+chooses the file, reviews what will be added and imports it. The user always
 signs in on that page: an `apiEndpoint` parameter is ignored. Nothing goes back to your app without a click:
 **Done** after the import, or **Cancel**.
 
@@ -193,7 +195,7 @@ reason. A `returnUrl` that is not allowed gets an error page with no link.
 Example, on demo:
 
 ```
-https://demo-bridge-cycles-files.datasafe.dev/cyclefem?returnUrl=https%3A%2F%2Fapp.example.org%2Fimport-done&state=k3J9x-20261201&username=jane
+https://demo-bridge-cycles-files.datasafe.dev/cyclefem?returnUrl=https%3A%2F%2Fapp.example.org%2Fimport-done&state=k3J9x-20261201&username=jane&appName=Example%20Cycles
 ```
 
 and the answer after a successful import:

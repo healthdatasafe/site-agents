@@ -9,7 +9,7 @@ Canonical URL: https://agents.datasafe.dev/llms-full.txt
 (moved 2026-06-11 from docs.datasafe.dev/developers/llms-full.txt — update
 your pointers; the old URL serves a redirect note)
 Last updated: 2026-12-01 (§4e: easy-import, send a person to a file
-importer and get the outcome back).
+importer and get the outcome back; optional `appName` shown on the page).
 2026-11-27: §4a, §5g: a document is written on `documents`
 only; filing it in a class is the person's, in their HDS app; MCP v0.29.0.
 2026-11-22: §4a: "no known allergies" as the `allergy-none-known` item.
@@ -1019,15 +1019,20 @@ Spec: data-model documentation/SYNC-STATUS.md. Page: https://agents.datasafe.dev
 For a file the user exported from a fertility / cycle-tracking app. The app links to one importer; the user imports
 the file into their own HDS account and comes back with the outcome. No token is handed between apps.
 
-    https://bridge-cycles-files.hds.ngo/<importer>?returnUrl=<https URL>&state=<id>[&username=<hint>]
+    https://bridge-cycles-files.hds.ngo/<importer>?returnUrl=<https URL>&state=<id>[&username=<hint>][&appName=<name>]
     (demo: https://demo-bridge-cycles-files.datasafe.dev/<importer>?...)
 
 - `<importer>`: `cyclefem`, `femm`, `ryb`; nothing (`/?returnUrl=...`) = the user picks from the list.
 - `returnUrl`: absolute https (http only for `localhost` / `127.0.0.1`), no credentials, <= 2000 chars. `state`:
   `[A-Za-z0-9._-]`, 1-512 chars, echoed back. `username` (optional): HDS username or email pre-filled on the sign-in
   page; a hint only, never echoed, malformed = ignored. `apiEndpoint` is ignored: the user signs in on the page.
-- The page names the caller's host (never app-supplied text); the user signs in, picks the file, previews, imports.
-  Nothing returns without a click (Done / Cancel).
+- `appName` (optional): the calling app's name, 1-64 chars with a letter or digit, no control or invisible chars.
+  The page then reads "<appName> asks you to import your <importer> file into your Health Data Safe account." with
+  a fixed note "Name provided by the app, not verified. You return to <host>.", and its buttons read "Cancel and
+  return to <appName>" / "Done — return to <appName>". Absent or malformed (dropped silently) = the page shows the
+  return host instead.
+- The page names the app (`appName`, flagged unverified, next to the host) or else the caller's host; the user
+  signs in, chooses the file, reviews what will be added, imports. Nothing returns without a click (Done / Cancel).
 - Answer on `returnUrl`: `state`, `action=import`, `importer` (absent on a cancel from the list or an unknown
   importer), `result` = `imported` | `cancelled` | `error`, `reason` when not imported: `invalid-request`,
   `importer-unknown`, `user-cancelled`, `hds-error`. Unknown id = generic error. Nothing else (no token, account,
