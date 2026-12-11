@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Security
+- **Astro 7** (2026-12-11): astro 6.4.6 → 7.5.0, @astrojs/starlight 0.40.0 → 0.43.3, sharp 0.34.5 → 0.35.6, which
+  brings vite 8 and devalue 6. Lockfile updates for js-yaml, nanoid, postcss, source-map-js, svgo, zod and
+  brace-expansion. Fixes the open advisories on the site's build chain. Same 9 pages, same text; Starlight 0.43 adds a
+  "Menu" label to the mobile menu button.
+
 ### Changed
 - Lint toolchain: eslint 10 and neostandard 0.14.1 (dev only, no code change).
 
