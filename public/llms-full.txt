@@ -446,7 +446,7 @@ point at the built output instead (`npm install` builds it):
 
 **Tool catalogue (local stdio server; the runtime list is in `src/server.ts`):** `connect`,
 `list_streams`, `get_events`, `search_items`, `get_item`,
-`get_event_type`, `list_model_streams`, `list_datasources`,
+`get_lab_result_stream` (which coded lab stream a LOINC result goes to, by the pack's theme table), `get_event_type`, `list_model_streams`, `list_datasources`,
 `list_document_kinds`, `search_dataset`, `create_event`, `import_batch`, `ensure_streams`,
 `update_event`, `delete_events`, `attach_file` (local server only),
 `get_connection`, `get_import_guide`, `report_missing_item`, `report_problem`, `open_account`; with
