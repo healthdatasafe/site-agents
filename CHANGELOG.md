@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+- **`llms-full.txt` §4a names `get_lab_result_stream`** (hds-mcp-js 0.31.0, 2026-12-16): the MCP tool that says which
+  coded lab stream a LOINC result goes to, by the pack's `labResultThemes` table (B-2026-12-16-5).
+
 ### Security
 - **Astro 7** (2026-12-11): astro 6.4.6 → 7.5.0, @astrojs/starlight 0.40.0 → 0.43.3, sharp 0.34.5 → 0.35.6, which
   brings vite 8 and devalue 6. Lockfile updates for js-yaml, nanoid, postcss, source-map-js, svgo, zod and
